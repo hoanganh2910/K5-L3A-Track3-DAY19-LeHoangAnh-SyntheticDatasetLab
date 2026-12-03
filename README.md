@@ -1,36 +1,45 @@
-# LAB 19 · Dataset từ environment của bạn
+# LAB 19 · Water-Jug Synthetic Dataset
 
-**Dựng một environment nhỏ có verifier, rồi dùng nó để sinh và lọc một dataset của riêng bạn.**
+**Thành viên duy nhất:** Lê Hoàng Anh (`2A202603691`) · Lớp `L3A`
 
-Đề tài, công cụ, model, ngôn ngữ, cách làm: bạn chọn. Không có starter pack, không có bước bắt buộc.
-Nhóm 1–3 người · 105 phút trong buổi · nộp 12:45–13:00.
+Project dựng environment đong nước có thể chấm tự động. Policy tổng hợp tạo trajectory; verifier phát PASS/FAIL và lý do; generator tách mẫu đạt và bị loại. Không gọi LLM/API: đây là synthetic-policy output, không phải dữ liệu model.
 
-![Task, environment, model, verifier, dataset; thử lừa verifier trước](assets/lab19-loop.svg)
+## Chạy lại
 
-## Hai phần
+Yêu cầu Python 3.10+; không cần cài package:
 
-1. **Environment.** Một chỗ để model làm việc, và code biết thế nào là đúng.
-   Tự hỏi: code chấm được không? Model có lúc đúng lúc sai không? Lừa được verifier không?
-2. **Dataset.** Cho model chạy trong đó nhiều lần, giữ những gì verifier chấp nhận.
+```powershell
+python -m unittest discover -s tests -v
+python -m synthetic_dataset_lab.generate --tasks 12 --attempts 8 --seed 19 --output data
+```
 
-![Nhiều lượt chạy qua verifier; giữ một phần, phần bị loại có lý do](assets/lab19-funnel.svg)
+Lệnh thứ hai ghi đè ba file dataset trong `data/`. Cùng tham số sẽ tạo cùng kết quả.
 
-### Vì sao chọn độ khó ở giữa
+## Environment và verifier
 
-Task mà model luôn đúng hoặc luôn sai cho cùng một kết quả ở mọi lượt, nên verifier không phân biệt được gì.
-Hình dưới tính tỉ lệ task có cả PASS lẫn FAIL theo pass rate *p* và số lượt *k*: `1 − pᵏ − (1 − p)ᵏ`.
+Task có hai bình A/B; sáu action để đổ đầy, đổ hết hoặc rót nước. `reset(seed)` tái tạo task, `step(action)` cập nhật state. BFS tìm lời giải và chỉ tạo task có lời giải. `verify_trajectory(task, actions)` replay từ đầu, kiểm tra action hợp lệ, tối đa 40 bước, và PASS khi một bình đạt đúng mục tiêu. State cuối do candidate tự khai báo không được tin cậy.
 
-![Tỉ lệ task có cả PASS lẫn FAIL theo pass rate và số lượt](assets/lab19-passrate.svg)
+### Thử lừa verifier
 
-## Nộp ba thứ, kể cả những gì không chạy
+Ca thử: nối thêm `fill_A` sau lời giải đúng. Verifier từ chối với `FAIL / actions_after_goal`, không chấp nhận trajectory chỉ vì đã từng đạt mục tiêu giữa chừng. Có test tự động.
 
-![Ba thứ cần nộp: code, dataset, README](assets/lab19-deliverables.svg)
+## Dataset và số liệu
 
-Miễn phí, máy chấm được, đo trung thực. Không cộng điểm cho dataset lớn. Cách chấm: [RUBRIC.md](RUBRIC.md).
+`data/accepted.jsonl` có mẫu PASS; `data/rejected.jsonl` lưu FAIL cùng lý do; `data/summary.json` ghi cấu hình và số liệu. Mỗi record có task, prompt, policy, actions và kết quả để chấm lại.
 
-## Guide tương tác
+Lần chạy chuẩn (12 task × 8 attempts, seed 19): **96 candidates, 37 giữ, 59 loại** (51 `goal_not_reached`, 8 `actions_after_goal`), pass rate **0.3854**. Các policy `reference_solver`, `truncated_solution`, `noisy_solver`, `post_goal_spam`, `empty_response` là baseline tổng hợp, không đại diện năng lực/pass rate của LLM.
 
-Mở [`guide/index.html`](guide/index.html) trong trình duyệt (chạy offline): định hướng hai phần, vài trang
-"hiểu thêm" có tương tác, công cụ, cách nộp, **24 tài liệu đọc thêm** và hỏi đáp.
+## Giới hạn
 
-[![Guide tương tác LAB 19](assets/guide-preview.png)](guide/index.html)
+- Task chỉ là puzzle đong nước; policy được tổng hợp theo seed, không sampling từ LLM.
+- Verifier không đánh giá giải thích hoặc tính tối ưu; các task đều có lời giải BFS dài 2–12 bước, không bao phủ task vô nghiệm.
+
+## Thành viên và đóng góp
+
+**Lê Hoàng Anh (`2A202603691`)** thực hiện toàn bộ code, dataset, tests và tài liệu. Có dùng AI coding assistant hỗ trợ triển khai; số liệu được tái tạo và kiểm tra bằng các lệnh trên.
+
+## Tài liệu lab
+
+- [Thông tin nhóm và phân công](TEAM.md)
+- [Rubric](RUBRIC.md)
+- [Guide tương tác offline](guide/index.html)

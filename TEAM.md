@@ -1,46 +1,34 @@
 # Team
 
-LAB 19 · Dataset từ environment của bạn. Nhóm 1–3 người · 105 phút trong buổi · nộp 12:45–13:00.
-
-Hai phần: **environment** (task + verifier) và **dataset** (sinh → chấm → lọc). Nộp ba thứ: code, dataset, README một trang. Cách chấm: [RUBRIC.md](RUBRIC.md).
+LAB 19 · Dataset từ environment của bạn.
 
 ## Thông tin nhóm
 
-- Tên nhóm (`TenNhom`, không dấu, không khoảng trắng):
-- Lớp: `L3A` / `L3B`
-- Nơi nộp (repo, notebook hoặc thư mục; hình thức tự do, miễn người khác mở ra và hiểu được):
-- Task nhóm chọn:
+- **Tên nhóm:** `LeHoangAnh`
+- **Lớp:** `L3A`
+- **Nơi nộp:** repository này
+- **Task:** giải puzzle đong nước bằng hai bình; sinh trajectory và lọc bằng verifier chạy lại các action
 
 ## Thành viên
 
-Họ tên đầy đủ và MSSV của mọi thành viên. Nhóm một người chỉ điền dòng 1; nhóm hai người để trống dòng 3.
-
-Vai do nhóm tự chia theo hai phần của lab:
-
-- **Environment:** task, `reset` / action / `step`, chỗ model làm việc.
-- **Verifier:** code trả PASS hoặc FAIL kèm lý do, và một ca đã thử lừa verifier (kết quả, và cách vá nếu lách được).
-- **Dataset và README:** số lượt sinh, số giữ, vài mẫu bị loại kèm lý do, giới hạn còn thiếu.
-
 | STT | Họ và tên | MSSV | Vai |
 | --: | --------- | ---- | --- |
-|   1 |           |      |     |
-|   2 |           |      |     |
-|   3 |           |      |     |
+| 1 | Lê Hoàng Anh | 2A202603691 | Environment, verifier, sinh/lọc dataset, README và kiểm thử |
 
 ## Cá nhân
 
-Mỗi thành viên tự viết một mục bên dưới (chép mẫu, đổi tiêu đề thành họ tên không dấu và MSSV, ví dụ `## NguyenVanAn-20241234`).
-
-## HoVaTen-MSSV
+## LeHoangAnh-2A202603691
 
 ### Phần việc phụ trách
 
-Phần 1 (environment, verifier) hay phần 2 (sinh, chấm, lọc), và file nào.
+Toàn bộ project: `synthetic_dataset_lab/environment.py`, `synthetic_dataset_lab/verifier.py`, `synthetic_dataset_lab/generate.py`, `tests/test_synthetic_dataset_lab.py` và `data/`.
 
 ### Đóng góp cụ thể
 
-Task làm gì và verifier kiểm điều kiện nào. Ca đã thử lừa: verifier chấm gì, vá thế nào nếu lách được. Nếu phụ trách dataset: sinh bao nhiêu, giữ bao nhiêu, vì sao loại. Nếu dùng AI coding assistant, ghi một dòng ở đây và trong README.
+Environment có `reset(seed)`, sáu action và state của hai bình. BFS xác nhận task giải được và cung cấp đáp án tham chiếu. Verifier replay action, giới hạn 40 bước, chỉ PASS khi đạt đúng mục tiêu, đồng thời trả lý do FAIL. Đã thử ca lách nối thêm action sau khi đạt mục tiêu; verifier từ chối với `actions_after_goal`.
+
+Generator tạo trajectory bằng các policy tổng hợp có tên rõ ràng, không gọi model. Dataset tách mẫu PASS và FAIL; mỗi mẫu FAIL giữ nguyên nguyên nhân để kiểm tra lại.
 
 ### Bằng chứng
 
-Đường dẫn file hoặc mã commit. Một lệnh hoặc một lần chạy người khác tính lại được (số sinh, số giữ, số loại). Phần chưa chạy: ghi đúng tình trạng trong mục này và trong README.
+Chạy `python -m unittest discover -s tests -v` để chạy kiểm thử và `python -m synthetic_dataset_lab.generate --tasks 12 --attempts 8 --seed 19 --output data` để tái tạo 96 lượt. AI coding assistant được dùng hỗ trợ viết code; kết quả được xác minh bằng tests và lệnh tái tạo.

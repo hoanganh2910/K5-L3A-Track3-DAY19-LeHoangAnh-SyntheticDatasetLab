@@ -1,0 +1,14 @@
+{
+  "generator": "seeded synthetic policies; no language model was called",
+  "generator_seed": 19,
+  "tasks": 12,
+  "attempts_per_task": 8,
+  "total_attempts": 96,
+  "accepted": 37,
+  "rejected": 59,
+  "pass_rate": 0.3854,
+  "rejection_reasons": {
+    "actions_after_goal": 8,
+    "goal_not_reached": 51
+  }
+}
